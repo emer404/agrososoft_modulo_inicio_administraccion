@@ -10,4 +10,3 @@ export const getInsumoById = async (id: number): Promise<InsumoBackend> => {
   const { data } = await api.get<InsumoBackend>(`/insumos/${id}`);
   return data;
 };
-

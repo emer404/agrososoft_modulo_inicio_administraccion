@@ -1,8 +1,8 @@
 import api from '../axiosConfig';
-import type { 
-  InsumoBackend, 
-  CreateInsumoDto, 
-  UpdateInsumoDto 
+import type {
+  InsumoBackend,
+  CreateInsumoDto,
+  UpdateInsumoDto
 } from './insumosTypes';
 
 export const createInsumo = async (dto: CreateInsumoDto): Promise<InsumoBackend> => {

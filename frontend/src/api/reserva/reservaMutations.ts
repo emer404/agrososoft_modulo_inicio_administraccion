@@ -1,8 +1,8 @@
 import api from '../axiosConfig';
-import type { 
-  ReservaBackend, 
-  CreateReservaDto, 
-  UpdateReservaDto 
+import type {
+  ReservaBackend,
+  CreateReservaDto,
+  UpdateReservaDto
 } from './reservaTypes';
 
 export const createReserva = async (dto: CreateReservaDto): Promise<ReservaBackend> => {

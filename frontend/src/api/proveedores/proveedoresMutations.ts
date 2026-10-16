@@ -1,8 +1,8 @@
 import api from '../axiosConfig';
-import type { 
-  ProveedorBackend, 
-  CreateProveedorDto, 
-  UpdateProveedorDto 
+import type {
+  ProveedorBackend,
+  CreateProveedorDto,
+  UpdateProveedorDto
 } from './proveedoresTypes';
 
 export const createProveedor = async (dto: CreateProveedorDto): Promise<ProveedorBackend> => {

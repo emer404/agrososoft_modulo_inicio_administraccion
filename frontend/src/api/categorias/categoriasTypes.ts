@@ -24,4 +24,3 @@ export interface UpdateCategoriasDto {
 export interface deleteCategoriasDto {
     id: number;
 }
-

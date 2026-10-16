@@ -1,8 +1,8 @@
 import api from '../axiosConfig';
-import type { 
-  AlmacenBackend, 
-  CreateAlmacenDto, 
-  UpdateAlmacenDto 
+import type {
+  AlmacenBackend,
+  CreateAlmacenDto,
+  UpdateAlmacenDto
 } from './almacenesTypes';
 
 export const createAlmacen = async (dto: CreateAlmacenDto): Promise<AlmacenBackend> => {

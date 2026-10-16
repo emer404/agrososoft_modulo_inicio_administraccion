@@ -84,7 +84,7 @@ function Inventario() {
       // Obtenemos el producto actual
       const current = productos.find(p => p.id === id);
       if (!current) return;
-      
+
       // Convertimos a DTO de backend
       const dto = mapProductoToInsumoDto({ ...current, cantidad: current.cantidad + 1 });
       // Usamos la nueva función updateInsumo
@@ -103,7 +103,7 @@ function Inventario() {
     try {
       const current = productos.find(p => p.id === id);
       if (!current) return;
-      
+
       const dto = mapProductoToInsumoDto({ ...current, cantidad: Math.max(0, current.cantidad - 1) });
       const updated = await updateInsumo(Number(id), dto);
       setProductos(productos.map((p) => p.id === id ? mapInsumoToProducto(updated) : p));

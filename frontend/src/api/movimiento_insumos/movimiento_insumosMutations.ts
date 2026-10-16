@@ -1,8 +1,8 @@
 import api from '../axiosConfig';
-import type { 
-  MovimientoInsumosBackend, 
-  CreateMovimientoInsumosDto, 
-  UpdateMovimientoInsumosDto 
+import type {
+  MovimientoInsumosBackend,
+  CreateMovimientoInsumosDto,
+  UpdateMovimientoInsumosDto
 } from './movimiento_insumosTypes';
 
 export const createMovimientoInsumos = async (dto: CreateMovimientoInsumosDto): Promise<MovimientoInsumosBackend> => {

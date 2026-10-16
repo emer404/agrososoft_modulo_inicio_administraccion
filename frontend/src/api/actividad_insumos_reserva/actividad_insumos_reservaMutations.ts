@@ -1,8 +1,8 @@
 import api from '../axiosConfig';
-import type { 
-  ActividadInsumosReservaBackend, 
-  CreateActividadInsumosReservaDto, 
-  UpdateActividadInsumosReservaDto 
+import type {
+  ActividadInsumosReservaBackend,
+  CreateActividadInsumosReservaDto,
+  UpdateActividadInsumosReservaDto
 } from './actividad_insumos_reservaTypes';
 
 export const createActividadInsumosReserva = async (dto: CreateActividadInsumosReservaDto): Promise<ActividadInsumosReservaBackend> => {
