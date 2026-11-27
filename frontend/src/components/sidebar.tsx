@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { cerrarSesion } from '../api/login/sesion';
 import {
   Home,
   User,
@@ -54,6 +55,11 @@ export default function BarraLateral() {
     { name: 'Usuarios', icon: Users },
     { name: 'Configuración', icon: Settings },
   ];
+
+  const handleCerrarSesion = async () => {
+    await cerrarSesion();
+    window.location.hash = 'login';
+  };
 
   return (
     <aside className={`w-[220px] h-screen flex-shrink-0 flex flex-col ${BG} ${TEXT} select-none font-sans`}>
@@ -117,7 +123,7 @@ export default function BarraLateral() {
       <div className={`border-t border-[#31453e] px-[5px] pt-[10px] pb-[17px]`}>
         <button
           type="button"
-          onClick={() => console.log('Cerrar sesión')}
+          onClick={handleCerrarSesion}
           className={`w-full h-[39px] flex items-center pl-[15px] pr-[15px] rounded-[8px] text-[14px] text-left ${TEXT} font-medium ${HOVER_BG} hover:text-white transition-colors`}
         >
           <LogOut className="w-[17px] h-[17px] shrink-0" strokeWidth={1.9} />

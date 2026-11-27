@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
 
 // Validación de variables de entorno requeridas
 const requiredEnvVars = [
@@ -9,6 +10,7 @@ const requiredEnvVars = [
   'DB_USERNAME',
   'DB_PASSWORD',
   'DB_NAME',
+  'JWT_SECRET',
 ];
 const missingEnvVars = requiredEnvVars.filter(
   (varName) => !process.env[varName],
@@ -27,9 +29,14 @@ if (missingEnvVars.length > 0) {
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Necesario para leer la cookie HttpOnly de sesión en JwtAuthGuard.
+  app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe());
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (
+      origin: string | undefined,
+      callback: (error: Error | null, permitir?: boolean) => void,
+    ) => {
       const allowedOrigins = [
         'http://localhost:3000',
         'http://localhost:5173',
@@ -49,4 +56,4 @@ async function bootstrap() {
   });
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();

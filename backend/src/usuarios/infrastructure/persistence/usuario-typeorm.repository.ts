@@ -18,7 +18,8 @@ export class UsuarioTypeOrmRepository
 
   async guardar(usuario: Usuario): Promise<Usuario> {
     const datos = this.repository.create({
-      id: usuario.props.id,
+      // Sin id, TypeORM deja que la secuencia de PostgreSQL lo genere al insertar.
+      ...(usuario.props.id ? { id: usuario.props.id } : {}),
       nombre: usuario.props.nombre,
       apellido: usuario.props.apellido,
       identificacion: usuario.props.identificacion,
