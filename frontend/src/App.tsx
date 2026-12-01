@@ -3,6 +3,7 @@ import Inicio from "./pages/Inicio";
 import Inventario from "./pages/Inventario";
 import Perfil from "./pages/Perfil";
 import Usuarios from "./pages/Usuarios";
+import Configuracion from "./pages/Configuracion";
 import Login from "./pages/modulo_inicio_sesion/Login";
 import CrearCuenta from "./pages/modulo_inicio_sesion/CrearCuenta";
 import RecuperarContrasena from "./pages/modulo_inicio_sesion/RecuperarContrasena";
@@ -20,7 +21,7 @@ const obtenerRuta = () => window.location.hash.replace(/^#/, "") || "login";
 
 // Rutas privadas donde se muestra el chat flotante del asistente
 // (agrega aquí cada página nueva: "ventas", "cultivos", ...)
-const RUTAS_CON_ASISTENTE = new Set(["inicio", "inventario", "perfil", "usuarios"]);
+const RUTAS_CON_ASISTENTE = new Set(["inicio", "inventario", "perfil", "usuarios", "configuracion"]);
 
 // Rutas del módulo de inicio de sesión donde también se muestra el asistente
 const RUTAS_PUBLICAS_CON_ASISTENTE = new Set([
@@ -59,6 +60,8 @@ function App() {
         return <ConfirmarCuenta />;
       case "inicio":
         return autenticado ? <Inicio /> : <Login />;
+      case "configuracion":
+        return autenticado ? <Configuracion /> : <Login />;
       case "usuarios":
         return autenticado ? <Usuarios /> : <Login />;
       case "perfil":
