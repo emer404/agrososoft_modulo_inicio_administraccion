@@ -28,7 +28,7 @@ const Login = () => {
       const sesion = await login({ correo: email, password })
       guardarSesion(sesion)
       mostrarToast('¡Bienvenido!')
-      window.location.hash = 'inventario'
+      window.location.hash = 'inicio'
     } catch (err) {
       if (isAxiosError(err) && err.response) {
         const mensaje = (err.response.data as { message?: string | string[] })?.message

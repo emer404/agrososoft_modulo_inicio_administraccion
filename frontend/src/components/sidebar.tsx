@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { cerrarSesion } from '../api/login/sesion';
 import {
@@ -11,9 +11,9 @@ import {
   Package,
   DollarSign,
   Wifi,
-  GraduationCap,
   BarChart3,
   Users,
+  GraduationCap,
   Settings,
   LogOut,
   ChevronRight,
@@ -33,12 +33,33 @@ const ACCENT = 'bg-[#22c55e]';       // barra e icono de marca
 const TEXT = 'text-[#d6dad8]';       // texto / iconos inactivos
 const MUTED = 'text-[#7d8c86]';      // subtítulo del logo
 
+// Ítems del menú que ya tienen página propia
+const RUTAS: Record<string, string> = {
+  Inicio: 'inicio',
+  Stock: 'inventario',
+  Perfil: 'perfil',
+  Usuarios: 'usuarios',
+  Configuración: 'configuracion',
+};
+
+const itemDesdeHash = () =>
+  Object.keys(RUTAS).find((nombre) => '#' + RUTAS[nombre] === window.location.hash) ?? 'Inicio';
+
+// Opciones que se despliegan al pulsar la flecha de Configuración
+const SUBMENU_CONFIGURACION: { name: string; icon: LucideIcon }[] = [
+  { name: 'Perfil', icon: User },
+  { name: 'Usuarios', icon: Users },
+  { name: 'Configuración', icon: Settings },
+];
+
 export default function BarraLateral() {
-  const [activeItem, setActiveItem] = useState<string>('Stock');
+  const [activeItem, setActiveItem] = useState<string>(itemDesdeHash);
+  const [submenuAbierto, setSubmenuAbierto] = useState(() =>
+    SUBMENU_CONFIGURACION.some((sub) => sub.name === itemDesdeHash()),
+  );
 
   const menuItems: MenuItem[] = [
     { name: 'Inicio', icon: Home },
-    { name: 'Perfil', icon: User },
     { name: 'Cultivos', icon: Sprout },
     { name: 'Lotes', icon: Map },
     { divider: true },
@@ -49,11 +70,10 @@ export default function BarraLateral() {
     { name: 'Ventas', icon: DollarSign },
     { name: 'IoT / Sensores', icon: Wifi },
     { divider: true },
-    { name: 'Administración', icon: GraduationCap, hasSubmenu: true },
+    { name: 'Administración', icon: GraduationCap },
     { divider: true },
     { name: 'Estadísticas', icon: BarChart3 },
-    { name: 'Usuarios', icon: Users },
-    { name: 'Configuración', icon: Settings },
+    { name: 'Configuración', icon: Settings, hasSubmenu: true },
   ];
 
   const handleCerrarSesion = async () => {
@@ -62,7 +82,7 @@ export default function BarraLateral() {
   };
 
   return (
-    <aside className={`w-[220px] h-screen flex-shrink-0 flex flex-col ${BG} ${TEXT} select-none font-sans`}>
+    <aside className={`w-[220px] h-screen sticky top-0 self-start flex-shrink-0 flex flex-col ${BG} ${TEXT} select-none font-sans`}>
 
       {/* Logo + Navegación */}
       <div className="flex flex-col flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-[#31453e]">
@@ -89,14 +109,25 @@ export default function BarraLateral() {
             }
 
             const Icon = item.icon;
-            const isActive = activeItem === item.name;
+            const isActive = item.hasSubmenu
+              ? !submenuAbierto && SUBMENU_CONFIGURACION.some((sub) => sub.name === activeItem)
+              : activeItem === item.name;
 
             return (
+              <Fragment key={item.name}>
               <button
-                key={item.name}
                 type="button"
-                onClick={() => setActiveItem(item.name)}
+                onClick={() => {
+                  if (item.hasSubmenu) {
+                    setSubmenuAbierto((abierto) => !abierto);
+                    return;
+                  }
+                  setActiveItem(item.name);
+                  const ruta = RUTAS[item.name];
+                  if (ruta) window.location.hash = ruta;
+                }}
                 aria-current={isActive ? 'page' : undefined}
+                aria-expanded={item.hasSubmenu ? submenuAbierto : undefined}
                 className={`relative w-full h-[39px] flex items-center pl-[15px] pr-[15px] rounded-[8px] text-[14px] text-left transition-colors ${
                   isActive
                     ? `${ACTIVE_BG} text-white font-semibold`
@@ -111,9 +142,35 @@ export default function BarraLateral() {
                 <span className="ml-[11px] truncate">{item.name}</span>
 
                 {item.hasSubmenu && (
-                  <ChevronRight className="w-[16px] h-[16px] ml-auto shrink-0 text-[#788581]" strokeWidth={2} />
+                  <ChevronRight className={`w-[16px] h-[16px] ml-auto shrink-0 text-[#788581] transition-transform ${submenuAbierto ? 'rotate-90' : ''}`} strokeWidth={2} />
                 )}
               </button>
+
+              {item.hasSubmenu && submenuAbierto && SUBMENU_CONFIGURACION.map((sub) => {
+                const SubIcon = sub.icon;
+                const subActivo = activeItem === sub.name;
+                return (
+                  <button
+                    key={sub.name}
+                    type="button"
+                    onClick={() => {
+                      setActiveItem(sub.name);
+                      const ruta = RUTAS[sub.name];
+                      if (ruta) window.location.hash = ruta;
+                    }}
+                    aria-current={subActivo ? 'page' : undefined}
+                    className={`w-full h-[35px] flex items-center pl-[30px] pr-[15px] rounded-[8px] text-[13px] text-left transition-colors ${
+                      subActivo
+                        ? `${ACTIVE_BG} text-white font-semibold`
+                        : `${TEXT} font-medium ${HOVER_BG} hover:text-white`
+                    }`}
+                  >
+                    <SubIcon className="w-[15px] h-[15px] shrink-0" strokeWidth={1.9} />
+                    <span className="ml-[10px] truncate">{sub.name}</span>
+                  </button>
+                );
+              })}
+              </Fragment>
             );
           })}
         </nav>
