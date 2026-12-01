@@ -1,0 +1,126 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class InitialSchema1796083537023 implements MigrationInterface {
+    name = 'InitialSchema1796083537023'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TABLE "actividades" ("id_actividad" SERIAL NOT NULL, "titulo" character varying NOT NULL, "descripcion" text, "tipo_actividad" character varying NOT NULL, "estado" character varying NOT NULL DEFAULT 'pendiente', "prioridad" character varying NOT NULL DEFAULT 'media', "fecha_programada" date, "fecha_inicio" date, "fecha_fin" date, "id_cultivo_real" integer, "fecha_creacion" TIMESTAMP NOT NULL DEFAULT now(), "fecha_actualizacion" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_ffb82d90c49c4823faadceaea39" PRIMARY KEY ("id_actividad"))`);
+        await queryRunner.query(`CREATE TABLE "actividades_evidencias" ("id_actividad_evidencia" SERIAL NOT NULL, "id_actividad" integer NOT NULL, "tipo_evidencia" character varying NOT NULL, "archivo_url" character varying NOT NULL, "descripcion" text, "observaciones" character varying, "fecha_registro" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_5acce30cd50102ddd72850053d4" PRIMARY KEY ("id_actividad_evidencia"))`);
+        await queryRunner.query(`CREATE TABLE "actividades_herramientas" ("id_actividad_herramienta" SERIAL NOT NULL, "id_actividad" integer NOT NULL, "nombre_herramienta" character varying NOT NULL, "cantidad" integer NOT NULL DEFAULT '1', "unidad_medida" character varying, "estado_uso" character varying, "observaciones" text, CONSTRAINT "PK_c52316dfe88e6bacb84b2d4376d" PRIMARY KEY ("id_actividad_herramienta"))`);
+        await queryRunner.query(`CREATE TABLE "categorias" ("id" SERIAL NOT NULL, "nombre" character varying NOT NULL, "descripcion" character varying NOT NULL, "tipoInsumo" character varying NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, CONSTRAINT "PK_3886a26251605c571c6b4f861fe" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "almacenes" ("id" SERIAL NOT NULL, "nombre" character varying(255) NOT NULL, "descripcion" text, "ubicacion" character varying(255) NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_2af9818dc2019bc97c7d26217e1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "proveedores" ("id" SERIAL NOT NULL, "nombre" character varying(255) NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_1dcf121f19f362fb1b4c0a493a9" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "actividades_insumos_reserva" ("id" SERIAL NOT NULL, "actividadId" integer NOT NULL, "insumoId" integer NOT NULL, "cantidadReservada" double precision NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_3dafed0fb9b36627965a5dd8886" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "actividades_insumos_uso" ("id" SERIAL NOT NULL, "actividadId" integer NOT NULL, "insumoId" integer NOT NULL, "cantidadUsada" double precision NOT NULL, "costoUnitarioUso" double precision NOT NULL, "costoTotal" double precision NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_0cc0ff2c078a7616db43b05bd30" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "insumos" ("id" SERIAL NOT NULL, "nombre" character varying(255) NOT NULL, "descripcion" text, "stockUso" double precision NOT NULL DEFAULT '0', "unidadUso" character varying NOT NULL, "costoUnitario" numeric(10,2) NOT NULL, "estado" character varying NOT NULL, "categoriaId" integer, "almacenId" integer, "proveedorId" integer, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_b4e1b727a7b140e698e3a3dc7af" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "actividades_responsables" ("id_actividad_responsable" SERIAL NOT NULL, "id_actividad" integer NOT NULL, "id_usuario" integer NOT NULL, "rol" character varying, "estado_asignacion" character varying NOT NULL DEFAULT 'asignado', CONSTRAINT "PK_ad951d38ffb4299f314732e25ba" PRIMARY KEY ("id_actividad_responsable"))`);
+        await queryRunner.query(`CREATE TABLE "actividades_servicios" ("id_actividad_servicio" SERIAL NOT NULL, "id_actividad" integer NOT NULL, "nombre_servicio" character varying NOT NULL, "descripcion" text, "costo" numeric(10,2) NOT NULL DEFAULT '0', "proveedor" character varying, CONSTRAINT "PK_e55d3e8699acebe5ef6e86acc3b" PRIMARY KEY ("id_actividad_servicio"))`);
+        await queryRunner.query(`CREATE TABLE "actividad_historial" ("id_actividad_historial" SERIAL NOT NULL, "id_actividad" integer NOT NULL, "accion" character varying NOT NULL, "estado_anterior" character varying, "estado_nuevo" character varying, "id_usuario" integer NOT NULL, "observaciones" text, "fecha_registro" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_11f8b65adcf41299c8ec9b29011" PRIMARY KEY ("id_actividad_historial"))`);
+        await queryRunner.query(`CREATE TABLE "clientes" ("id" SERIAL NOT NULL, "nombre" character varying NOT NULL, "identificacion" character varying NOT NULL, "telefono" character varying, "email" character varying, "direccion" text, "notas" text, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "UQ_9bf38ce473766f59a4dcf2fbffa" UNIQUE ("identificacion"), CONSTRAINT "PK_d76bf3571d906e4e86470482c08" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "usuarios" ("id" SERIAL NOT NULL, "nombre" character varying NOT NULL, "apellido" character varying NOT NULL, "identificacion" character varying NOT NULL, "idFicha" character varying NOT NULL, "programaFormacionId" integer NOT NULL, "telefono" character varying NOT NULL, "correo" character varying NOT NULL, "passwordHash" character varying NOT NULL, "emailVerifiedAt" TIMESTAMP, "estado" character varying NOT NULL, "lastLoginAt" TIMESTAMP, "avatarUrl" character varying, "rolId" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_d7281c63c176e152e4c531594a8" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "email_codes" ("id" SERIAL NOT NULL, "usuarioId" integer NOT NULL, "code" character varying(6) NOT NULL, "tipo" character varying(20) NOT NULL, "expiresAt" TIMESTAMP NOT NULL, "usedAt" TIMESTAMP, "intentosFallidos" integer NOT NULL DEFAULT '0', "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, CONSTRAINT "PK_6ed15013da989317f69306da6e3" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "facturas" ("id" SERIAL NOT NULL, "venta_id" integer NOT NULL, "numero" character varying NOT NULL, "prefijo" character varying, "fecha_emision" TIMESTAMP NOT NULL, "vencimiento" TIMESTAMP, "qr_url" text, "pdf_url" text, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "UQ_e96e0896b0f2a4319d61fcf9ff7" UNIQUE ("numero"), CONSTRAINT "PK_f302947c1e4773639b20707a8bc" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_fa74d2110e6a7294e73e752a33" ON "facturas"  ("venta_id") `);
+        await queryRunner.query(`CREATE TABLE "lotes_produccion" ("id" SERIAL NOT NULL, "producto_agro_id" integer NOT NULL, "cultivo_id" integer NOT NULL, "lote_id" integer NOT NULL, "sub_lote_id" integer, "actividad_cosecha_id" integer, "calidad" character varying, "cantidad_kg" numeric(12,2) NOT NULL, "stock_disponible_kg" numeric(12,2) NOT NULL, "costo_unitario_kg" numeric(12,2) NOT NULL, "costo_total" numeric(12,2) NOT NULL, "precio_sugerido_kg" numeric(12,2), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_245f08534328efe79cc2cc1ccd8" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_f3a56ec7bb819cf80070d68522" ON "lotes_produccion"  ("producto_agro_id") `);
+        await queryRunner.query(`CREATE INDEX "IDX_2dd2d8a856bfe22dc889e47600" ON "lotes_produccion"  ("cultivo_id") `);
+        await queryRunner.query(`CREATE TYPE "public"."movimientos_insumos_tipo_enum" AS ENUM('entrada', 'salida', 'transferencia', 'ajuste')`);
+        await queryRunner.query(`CREATE TABLE "movimientos_insumos" ("id" SERIAL NOT NULL, "insumoId" integer NOT NULL, "tipo" "public"."movimientos_insumos_tipo_enum" NOT NULL, "cantidadPresentacion" double precision NOT NULL, "cantidadUso" double precision NOT NULL, "costoUnitarioPresentacion" double precision NOT NULL, "costoUnitarioUso" double precision NOT NULL, "costoTotal" double precision NOT NULL, "valorInventarioResultante" double precision NOT NULL, "descripcion" text, "actividadId" integer, "usuarioId" integer NOT NULL, "almacenOrigenId" integer, "almacenDestinoId" integer, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_bc8f3965426ecbfc9ab5424b4f3" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."movimientos_produccion_tipo_enum" AS ENUM('SALIDA_VENTA', 'ENTRADA_ANULACION', 'AJUSTE_MANUAL_ENTRADA', 'AJUSTE_MANUAL_SALIDA')`);
+        await queryRunner.query(`CREATE TABLE "movimientos_produccion" ("id" SERIAL NOT NULL, "lote_produccion_id" integer NOT NULL, "tipo" "public"."movimientos_produccion_tipo_enum" NOT NULL, "cantidad_kg" numeric(12,2) NOT NULL, "costo_unitario_kg" numeric(12,2) NOT NULL, "costo_total" numeric(12,2) NOT NULL, "venta_id" integer, "descripcion" text, "usuario_id" integer NOT NULL, "fecha" TIMESTAMP NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_b60c7034e7a75bb9249293644da" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_c154fb6d3326b5e1d0daacc25a" ON "movimientos_produccion"  ("lote_produccion_id") `);
+        await queryRunner.query(`CREATE INDEX "IDX_fc057def068976c5457cd47319" ON "movimientos_produccion"  ("venta_id") `);
+        await queryRunner.query(`CREATE TYPE "public"."pagos_metodo_enum" AS ENUM('EFECTIVO', 'TRANSFERENCIA', 'TARJETA', 'CHEQUE', 'OTRO')`);
+        await queryRunner.query(`CREATE TABLE "pagos" ("id" SERIAL NOT NULL, "venta_id" integer NOT NULL, "metodo" "public"."pagos_metodo_enum" NOT NULL, "monto" numeric(12,2) NOT NULL, "moneda" character varying(10) NOT NULL, "referencia" character varying, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_37321ca70a2ed50885dc205beb2" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_4c86df5e03d591485cb8fd20e9" ON "pagos"  ("venta_id") `);
+        await queryRunner.query(`CREATE TABLE "roles" ("id" SERIAL NOT NULL, "nombre" character varying NOT NULL, "descripcion" character varying NOT NULL, "estado" character varying NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, CONSTRAINT "UQ_a5be7aa67e759e347b1c6464e10" UNIQUE ("nombre"), CONSTRAINT "PK_c1433d71a4838793a49dcad46ab" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "rol_permisos" ("id" SERIAL NOT NULL, "rolId" integer NOT NULL, "permisoId" integer NOT NULL, "estado" character varying NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, CONSTRAINT "UQ_067796fbfaef54cc93449fa4388" UNIQUE ("rolId", "permisoId"), CONSTRAINT "PK_2c68f1f399191ac33c3c248a9d9" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "usuarios_permisos" ("id" SERIAL NOT NULL, "usuarioId" integer NOT NULL, "permisoId" integer NOT NULL, "estado" character varying NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, CONSTRAINT "UQ_1f09d2bdf77871b31160d280a61" UNIQUE ("usuarioId", "permisoId"), CONSTRAINT "PK_14b4a543bf6ec94435a174ee90e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "permisos" ("id" SERIAL NOT NULL, "nombre" character varying NOT NULL, "descripcion" character varying NOT NULL, "estado" character varying NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, CONSTRAINT "UQ_0fea7aa2110562d76c2bc927eae" UNIQUE ("nombre"), CONSTRAINT "PK_3127bd9cfeb13ae76186d0d9b38" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "productos_agro" ("id" SERIAL NOT NULL, "nombre" character varying NOT NULL, "unidad_base" character varying NOT NULL, "descripcion" text, "imagen" text, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "UQ_00b3985791cfa8550a7a4aacbfe" UNIQUE ("nombre"), CONSTRAINT "PK_3f2394dec7a57ca911917ec0c6e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."ventas_estado_enum" AS ENUM('ACTIVA', 'ANULADA')`);
+        await queryRunner.query(`CREATE TABLE "ventas" ("id" SERIAL NOT NULL, "cliente_id" integer NOT NULL, "fecha" TIMESTAMP NOT NULL, "subtotal" numeric(12,2) NOT NULL, "impuestos" numeric(12,2) NOT NULL, "descuento" numeric(12,2) NOT NULL, "total" numeric(12,2) NOT NULL, "estado" "public"."ventas_estado_enum" NOT NULL DEFAULT 'ACTIVA', "usuario_id" integer NOT NULL, "anulada_por_usuario_id" integer, "fecha_anulacion" TIMESTAMP, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_b8b73abe8561829c019531d9a2e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_6a9b8170c731e6ca2449ea27c5" ON "ventas"  ("cliente_id") `);
+        await queryRunner.query(`CREATE TABLE "ventas_detalles" ("id" SERIAL NOT NULL, "venta_id" integer NOT NULL, "producto_agro_id" integer NOT NULL, "lote_produccion_id" integer NOT NULL, "cultivo_id" integer NOT NULL, "cantidad_kg" numeric(12,2) NOT NULL, "precio_unitario_kg" numeric(12,2) NOT NULL, "precio_total" numeric(12,2) NOT NULL, "costo_unitario_kg" numeric(12,2) NOT NULL, "costo_total" numeric(12,2) NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_9f0d45a2a28df1e30e0d4cd8b57" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_fd69016534edf8af3cba53ecc5" ON "ventas_detalles"  ("venta_id") `);
+        await queryRunner.query(`ALTER TABLE "actividades_evidencias" ADD CONSTRAINT "FK_f136878fd3443da6f5ef40ccbca" FOREIGN KEY ("id_actividad") REFERENCES "actividades"("id_actividad") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "actividades_herramientas" ADD CONSTRAINT "FK_0419783ce9833770adf5d58983f" FOREIGN KEY ("id_actividad") REFERENCES "actividades"("id_actividad") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "actividades_insumos_reserva" ADD CONSTRAINT "FK_5ac70fe24d451b8fc6d21317aed" FOREIGN KEY ("insumoId") REFERENCES "insumos"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "actividades_insumos_uso" ADD CONSTRAINT "FK_53e5415f258cfbf0ccbfd79a87c" FOREIGN KEY ("insumoId") REFERENCES "insumos"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "insumos" ADD CONSTRAINT "FK_1acafbf46b10a4650b5935ee728" FOREIGN KEY ("categoriaId") REFERENCES "categorias"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "insumos" ADD CONSTRAINT "FK_a4754101d7f9160ead1042ad2d6" FOREIGN KEY ("almacenId") REFERENCES "almacenes"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "insumos" ADD CONSTRAINT "FK_8868e4cb08cfb3515bfaeef0880" FOREIGN KEY ("proveedorId") REFERENCES "proveedores"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "actividades_responsables" ADD CONSTRAINT "FK_771372d5fb366051e8dfa3e31ba" FOREIGN KEY ("id_actividad") REFERENCES "actividades"("id_actividad") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "actividades_servicios" ADD CONSTRAINT "FK_c1bf1dfed9694e699b280ffd3c5" FOREIGN KEY ("id_actividad") REFERENCES "actividades"("id_actividad") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "actividad_historial" ADD CONSTRAINT "FK_9cb6798868fe3cf4385ded17904" FOREIGN KEY ("id_actividad") REFERENCES "actividades"("id_actividad") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "email_codes" ADD CONSTRAINT "FK_591f93ef91a40dca78c240a0254" FOREIGN KEY ("usuarioId") REFERENCES "usuarios"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "movimientos_insumos" ADD CONSTRAINT "FK_4eca2bfe7f2ee074903262cdf6b" FOREIGN KEY ("insumoId") REFERENCES "insumos"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "movimientos_insumos" ADD CONSTRAINT "FK_4b341628a0f02b99123651c442a" FOREIGN KEY ("almacenOrigenId") REFERENCES "almacenes"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "movimientos_insumos" ADD CONSTRAINT "FK_f5c80f965a2473d34a480b2b8f3" FOREIGN KEY ("almacenDestinoId") REFERENCES "almacenes"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rol_permisos" ADD CONSTRAINT "FK_b39138a3ce555d2ecd72ce57540" FOREIGN KEY ("rolId") REFERENCES "roles"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rol_permisos" ADD CONSTRAINT "FK_a19038a8652d3e0ac882cf2141e" FOREIGN KEY ("permisoId") REFERENCES "permisos"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "usuarios_permisos" ADD CONSTRAINT "FK_dc59163768441da2c17c31a2c75" FOREIGN KEY ("usuarioId") REFERENCES "usuarios"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "usuarios_permisos" ADD CONSTRAINT "FK_4be7ee93f0a8b3a31ffc9116ae7" FOREIGN KEY ("permisoId") REFERENCES "permisos"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "usuarios_permisos" DROP CONSTRAINT "FK_4be7ee93f0a8b3a31ffc9116ae7"`);
+        await queryRunner.query(`ALTER TABLE "usuarios_permisos" DROP CONSTRAINT "FK_dc59163768441da2c17c31a2c75"`);
+        await queryRunner.query(`ALTER TABLE "rol_permisos" DROP CONSTRAINT "FK_a19038a8652d3e0ac882cf2141e"`);
+        await queryRunner.query(`ALTER TABLE "rol_permisos" DROP CONSTRAINT "FK_b39138a3ce555d2ecd72ce57540"`);
+        await queryRunner.query(`ALTER TABLE "movimientos_insumos" DROP CONSTRAINT "FK_f5c80f965a2473d34a480b2b8f3"`);
+        await queryRunner.query(`ALTER TABLE "movimientos_insumos" DROP CONSTRAINT "FK_4b341628a0f02b99123651c442a"`);
+        await queryRunner.query(`ALTER TABLE "movimientos_insumos" DROP CONSTRAINT "FK_4eca2bfe7f2ee074903262cdf6b"`);
+        await queryRunner.query(`ALTER TABLE "email_codes" DROP CONSTRAINT "FK_591f93ef91a40dca78c240a0254"`);
+        await queryRunner.query(`ALTER TABLE "actividad_historial" DROP CONSTRAINT "FK_9cb6798868fe3cf4385ded17904"`);
+        await queryRunner.query(`ALTER TABLE "actividades_servicios" DROP CONSTRAINT "FK_c1bf1dfed9694e699b280ffd3c5"`);
+        await queryRunner.query(`ALTER TABLE "actividades_responsables" DROP CONSTRAINT "FK_771372d5fb366051e8dfa3e31ba"`);
+        await queryRunner.query(`ALTER TABLE "insumos" DROP CONSTRAINT "FK_8868e4cb08cfb3515bfaeef0880"`);
+        await queryRunner.query(`ALTER TABLE "insumos" DROP CONSTRAINT "FK_a4754101d7f9160ead1042ad2d6"`);
+        await queryRunner.query(`ALTER TABLE "insumos" DROP CONSTRAINT "FK_1acafbf46b10a4650b5935ee728"`);
+        await queryRunner.query(`ALTER TABLE "actividades_insumos_uso" DROP CONSTRAINT "FK_53e5415f258cfbf0ccbfd79a87c"`);
+        await queryRunner.query(`ALTER TABLE "actividades_insumos_reserva" DROP CONSTRAINT "FK_5ac70fe24d451b8fc6d21317aed"`);
+        await queryRunner.query(`ALTER TABLE "actividades_herramientas" DROP CONSTRAINT "FK_0419783ce9833770adf5d58983f"`);
+        await queryRunner.query(`ALTER TABLE "actividades_evidencias" DROP CONSTRAINT "FK_f136878fd3443da6f5ef40ccbca"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_fd69016534edf8af3cba53ecc5"`);
+        await queryRunner.query(`DROP TABLE "ventas_detalles"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_6a9b8170c731e6ca2449ea27c5"`);
+        await queryRunner.query(`DROP TABLE "ventas"`);
+        await queryRunner.query(`DROP TYPE "public"."ventas_estado_enum"`);
+        await queryRunner.query(`DROP TABLE "productos_agro"`);
+        await queryRunner.query(`DROP TABLE "permisos"`);
+        await queryRunner.query(`DROP TABLE "usuarios_permisos"`);
+        await queryRunner.query(`DROP TABLE "rol_permisos"`);
+        await queryRunner.query(`DROP TABLE "roles"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_4c86df5e03d591485cb8fd20e9"`);
+        await queryRunner.query(`DROP TABLE "pagos"`);
+        await queryRunner.query(`DROP TYPE "public"."pagos_metodo_enum"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_fc057def068976c5457cd47319"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_c154fb6d3326b5e1d0daacc25a"`);
+        await queryRunner.query(`DROP TABLE "movimientos_produccion"`);
+        await queryRunner.query(`DROP TYPE "public"."movimientos_produccion_tipo_enum"`);
+        await queryRunner.query(`DROP TABLE "movimientos_insumos"`);
+        await queryRunner.query(`DROP TYPE "public"."movimientos_insumos_tipo_enum"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_2dd2d8a856bfe22dc889e47600"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_f3a56ec7bb819cf80070d68522"`);
+        await queryRunner.query(`DROP TABLE "lotes_produccion"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_fa74d2110e6a7294e73e752a33"`);
+        await queryRunner.query(`DROP TABLE "facturas"`);
+        await queryRunner.query(`DROP TABLE "email_codes"`);
+        await queryRunner.query(`DROP TABLE "usuarios"`);
+        await queryRunner.query(`DROP TABLE "clientes"`);
+        await queryRunner.query(`DROP TABLE "actividad_historial"`);
+        await queryRunner.query(`DROP TABLE "actividades_servicios"`);
+        await queryRunner.query(`DROP TABLE "actividades_responsables"`);
+        await queryRunner.query(`DROP TABLE "insumos"`);
+        await queryRunner.query(`DROP TABLE "actividades_insumos_uso"`);
+        await queryRunner.query(`DROP TABLE "actividades_insumos_reserva"`);
+        await queryRunner.query(`DROP TABLE "proveedores"`);
+        await queryRunner.query(`DROP TABLE "almacenes"`);
+        await queryRunner.query(`DROP TABLE "categorias"`);
+        await queryRunner.query(`DROP TABLE "actividades_herramientas"`);
+        await queryRunner.query(`DROP TABLE "actividades_evidencias"`);
+        await queryRunner.query(`DROP TABLE "actividades"`);
+    }
+
+}
