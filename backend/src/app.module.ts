@@ -7,6 +7,7 @@ import { CategoriasModule } from './categorias/categorias.module';
 import { ProveedoresModule } from './proveedores/proveedores.module';
 import { ReservaModule } from './reserva/reserva.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
+import { PerfilModule } from './perfil/perfil.module';
 import { LoginModule } from './login/login.module';
 import { MovimientosInsumosModule } from './movimientos_insumos/movimientos_insumos.module';
 import { ActividadesInsumosReservaModule } from './actividades_insumos_reserva/actividades_insumos_reserva.module';
@@ -73,6 +74,7 @@ import { AsistenteModule } from './ruta_n8n/asistente/asistente.module';
     ActividadesInsumosReservaModule,
     ActividadesInsumosUsoModule,
     UsuariosModule,
+    PerfilModule,
     LoginModule,
     RolesModule,
     PermisosModule,
